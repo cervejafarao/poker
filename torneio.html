@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>+1 Clube de Poker</title>
+<meta name="claude:search" content="Relógio de blinds para torneios de poker, controlado por um organizador e acompanhado ao vivo pelo público. Cronômetro com aviso sonoro, níveis e pausas cadastráveis, contagem de jogadores e divisão do prêmio.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#fbf6e6;--card:#fff;--ink:#17130a;--mute:#6a5f42;--line:#e0c770;--felt:#8a6400;--on:#fff;--red:#b3261e}
+:root{--bg:transparent;--card:#12271d;--ink:#f3efe2;--mute:#b9c7bd;--line:#e5b84b55;--felt:#e5b84b;--on:#1d1503;--red:#ff7b6e;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1,h2,.big{font-family:"Barlow Condensed",Impact,sans-serif;margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0;max-width:100%}
+button{cursor:pointer;font-weight:600}
+.pri{background:var(--felt);border-color:var(--felt);color:var(--on)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row>.grow{flex:1}
+label{display:grid;font-size:13px;color:var(--mute);flex:1 1 90px}
+.clock{text-align:center}
+.big{font-size:clamp(5rem,30vw,11rem);line-height:1;font-variant-numeric:tabular-nums}
+.blinds{font-size:clamp(2.4rem,12vw,4.5rem);color:var(--felt)}
+.warn .big{color:var(--red)}
+.lv{display:grid;grid-template-columns:repeat(4,1fr) auto auto;gap:4px;margin-top:4px;align-items:center}
+.lv input{width:100%;padding:6px}
+small,.m{color:var(--mute)}
+.err{color:var(--red)}
+</style>
+</head>
+<body><main id="app"></main>
+<script src="config.js"></script>
+<script>
+const KEY='poker-v2',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const L=(sb,bb,ante,min,br)=>({sb,bb,ante,min,br:!!br});
+let D={t:[{name:'3º Torneio +1 Clube de Poker',levels:[L(100,200,0,15),L(200,400,0,15),L(300,600,0,15),L(400,800,0,15),L(500,1000,0,15),L(600,1200,0,15),L(800,1600,0,15),L(1000,2000,0,15),L(1500,3000,0,15),L(2000,4000,0,15),L(2500,5000,0,15),L(3000,6000,0,15),L(0,0,0,45,1),L(4000,8000,0,15),L(5000,10000,0,15),L(6000,12000,0,15),L(8000,16000,0,15),L(10000,20000,0,15),L(15000,30000,0,15),L(20000,40000,0,15),L(30000,60000,0,15)],players:0,bonus:0,re:0,add:0,out:0,buy:40,stack:40000,rebuy:40,restack:40000,addon:20,addstack:30000,custos:10,pct:[50,25,15],extra:['15 L de chopp pilsen + troféu de campeão','1 copo de vidro Cerveja Faraó','1 L de chopp especial']}],cur:0,run:null};
+Object.assign(D.t[0],{lug:7,players:14,add:14,bonus:14,out:1,j:[{"id": "p0", "n": "Marti", "m": 1, "c": 7, "r": 0, "a": true, "b": true, "x": true}, {"id": "p1", "n": "Pretinho", "m": 2, "c": 3, "r": 0, "a": true, "b": true, "x": false}, {"id": "p2", "n": "Messi", "m": 1, "c": 6, "r": 0, "a": true, "b": true, "x": false}, {"id": "p3", "n": "Japa", "m": 1, "c": 2, "r": 0, "a": true, "b": true, "x": false}, {"id": "p4", "n": "Fuca", "m": 2, "c": 1, "r": 0, "a": true, "b": true, "x": false}, {"id": "p5", "n": "Osvaldo", "m": 1, "c": 1, "r": 0, "a": true, "b": true, "x": false}, {"id": "p6", "n": "Jacson", "m": 2, "c": 5, "r": 0, "a": true, "b": true, "x": false}, {"id": "p7", "n": "Gui", "m": 2, "c": 2, "r": 0, "a": true, "b": true, "x": false}, {"id": "p8", "n": "Groli", "m": 1, "c": 7, "r": 0, "a": true, "b": true, "x": false}, {"id": "p9", "n": "Larissa", "m": 1, "c": 5, "r": 0, "a": true, "b": true, "x": false}, {"id": "p10", "n": "Nico", "m": 2, "c": 6, "r": 0, "a": true, "b": true, "x": false}, {"id": "p11", "n": "Clerio", "m": 2, "c": 7, "r": 0, "a": true, "b": true, "x": false}, {"id": "p12", "n": "Gordo", "m": 1, "c": 4, "r": 0, "a": true, "b": true, "x": false}, {"id": "p13", "n": "Mais gordo", "m": 2, "c": 4, "r": 0, "a": true, "b": true, "x": false}]});
+try{D=Object.assign(D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+let db,dono=false,pronto=false,sujo=false,gravando=false,erro='';
+const save=()=>{if(!dono||!pronto)return;sujo=true;flush()};
+async function flush(){if(gravando)return;gravando=true;
+ while(sujo){sujo=false;try{await db.doc('torneio/faraoo3').set({t:D.t,cur:D.cur,run:D.run});erro=''}catch(e){erro='Não foi possível salvar. O público pode estar desatualizado.'}}
+ gravando=false;const x=$('erro');if(x)x.textContent=erro}
+const T=()=>D.t[D.cur],dur=i=>T().levels[i].min*60000;
+const reset=(i=0)=>{D.run={i,left:dur(i),end:0,on:false,warned:false};save()};
+if(!D.run)reset();
+let ac,lock;
+const pct=t=>t.pct||(t.pct=[50,30,20]);
+function audio(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(n,f){if(!ac)return;for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.35;o.type='square';o.frequency.value=f+(k%2)*220;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)}}
+const money=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2})+' +1coins';
+const text=l=>l.br?'Pausa':l.sb+' / '+l.bb;
+let pago={},pagoOk=false,fila=Promise.resolve();
+const J=t=>t.j||(t.j=[]),deve=(t,p)=>t.buy+p.r*t.rebuy+(p.a?t.addon:0),lug=t=>t.lug||9;
+function conta(t){const j=J(t);t.players=j.length;t.re=j.reduce((s,p)=>s+p.r,0);for(const[k,f]of[['add','a'],['bonus','b'],['out','x']])t[k]=j.filter(p=>p[f]).length}
+function mesas(t){const m={};J(t).filter(p=>!p.x&&p.m).forEach(p=>(m[p.m]=m[p.m]||[]).push(p));return m}
+function senta(t,p,fora){const m=mesas(t);let ids=Object.keys(m).map(Number).filter(n=>n!==fora&&m[n].length<lug(t)).sort((a,b)=>m[a].length-m[b].length);
+ let n=ids[0];if(!n){n=1;while(m[n]||n===fora)n++}
+ let c=1;while((m[n]||[]).some(x=>x!==p&&x.c===c))c++;p.m=n;p.c=c}
+function sorteia(t){const v=J(t).filter(p=>!p.x);for(let i=v.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[v[i],v[k]]=[v[k],v[i]]}
+ const q=Math.ceil(v.length/lug(t));v.forEach((p,i)=>{p.m=i%q+1;p.c=(i/q|0)+1})}
+function ajuste(t){const m=mesas(t),o=Object.keys(m).map(Number).sort((a,b)=>m[a].length-m[b].length);if(o.length<2)return null;
+ const total=o.reduce((s,n)=>s+m[n].length,0),a=o[0],z=o[o.length-1];
+ if(Math.ceil(total/lug(t))<o.length)return{fecha:a,txt:total<=lug(t)?'Mesa final: feche a mesa '+a:'Feche a mesa '+a+' e redistribua os jogadores'};
+ if(m[z].length-m[a].length>1)return{de:z,para:a,txt:'Mova 1 jogador da mesa '+z+' para a mesa '+a};return null}
+function salvaPago(){if(pagoOk)fila=fila.then(()=>db.doc('org/faraoo3').set({pago})).catch(()=>{erro='Não foi possível salvar o pagamento.';render()})}
+function jogadores(t){
+ const j=J(t),m=mesas(t),aj=ajuste(t),rec=j.reduce((s,p)=>s+(pago[p.id]||0),0),tot=j.reduce((s,p)=>s+deve(t,p),0);
+ const mapa=Object.keys(m).sort((a,b)=>a-b).map(n=>`<p><b>Mesa ${n}</b>: ${m[n].sort((a,b)=>a.c-b.c).map(p=>p.c+'. '+esc(p.n)).join(', ')}</p>`).join('')||'<p class="m">As mesas ainda não foram sorteadas.</p>';
+ const aviso=aj?`<p class="err"><b>${aj.txt}.</b> ${dono?'<button data-a="ajusta">Fazer agora</button>':''}</p>`:'';
+ if(!dono)return`<section><h2>Mesas</h2>${aviso}${mapa}</section>`;
+ return`<section><h2>Mesas</h2>${aviso}${mapa}<div class="row"><label>Lugares por mesa<input type="number" min="2" data-k="lug" value="${lug(t)}"></label><button class="pri" data-a="sorteio">Sortear mesas</button></div></section>
+ <section><h2>Jogadores (${j.length})</h2><p>Recebido: ${money(rec)}. Pendente: ${money(Math.max(0,tot-rec))}.</p>
+ <div class="row"><input id="nome" class="grow" placeholder="Nome do jogador" maxlength="30"><button class="pri" data-a="novoj">Adicionar</button></div>
+ ${j.map(p=>{const falta=deve(t,p)-(pago[p.id]||0),q=(a,txt,on)=>`<button data-a="${a}" data-i="${p.id}" class="${on?'pri':''}">${txt}</button>`;
+ return`<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><input class="grow" data-n="${p.id}" value="${esc(p.n)}" maxlength="30" aria-label="Nome do jogador"><small>${p.x?'eliminado':p.m?'mesa '+p.m+', lugar '+p.c:''}</small></span>${q('pg',falta>0?'Receber '+money(falta):falta<0?'Devolver '+money(-falta):'Pago',!falta)}</div>
+ <div class="row">${q('bon','Bônus',p.b)}${q('reb','+ Rebuy ('+p.r+')')}${p.r?q('menos','− Rebuy'):''}${q('addj','Add-on',p.a)}${q('fora',p.x?'Voltar':'Eliminar')}${q('rmj','Excluir')}</div>`}).join('')}</section>`;
+}
+const FICHAS=[[100,'#9a9a9a','Cinza'],[500,'#1e88e5','Azul'],[1000,'#2e9e4f','Verde'],[5000,'#d32f2f','Vermelha'],[20000,'#111111','Preta']];
+const F=t=>t.fichas||(t.fichas=FICHAS.map(([v,c,n])=>({v,c,n}))),bonus=t=>t.bstack??5000;
+function rateio(t,valor,mistura){const f=F(t).filter(x=>x.v>0).sort((a,b)=>a.v-b.v),q=new Map(f.map(x=>[x,0]));let resto=valor;
+ if(mistura)f.slice(0,-1).forEach((x,i)=>{const alvo=i?6:10;for(let k=0;k<=alvo+20;k++){const c=k<=alvo?alvo-k:k;if(c*x.v<=resto&&(resto-c*x.v)%f[i+1].v===0){q.set(x,c);resto-=c*x.v;break}}});
+ [...f].reverse().forEach(x=>{const c=Math.floor(resto/x.v);q.set(x,q.get(x)+c);resto-=c*x.v});return{q,resto}}
+const bola=c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--mute);background:${/^#[0-9a-f]{6}$/i.test(c)?c:'#999'}"></span>`;
+function fichas(t){
+ const lista=F(t),partes=[['Stack inicial',t.stack,true,t.players],['Rebuy',t.restack,true,t.re],['Add-on',t.addstack,false,t.add],['Bônus',bonus(t),false,t.bonus]].map(([n,v,m,vezes])=>({n,v,vezes,...rateio(t,v,m)}));
+ return`<section><h2>Fichas</h2>${dono?lista.map((x,i)=>`<div class="row"><input type="color" data-fi="${i}" data-ff="c" value="${esc(x.c)}" aria-label="Cor" style="width:48px;height:42px;padding:4px"><input class="grow" style="width:80px" data-fi="${i}" data-ff="n" value="${esc(x.n)}" aria-label="Nome da cor"><input style="width:96px" type="number" min="1" data-fi="${i}" data-ff="v" value="${x.v}" aria-label="Valor"><button data-a="delf" data-i="${i}" aria-label="Excluir ficha">×</button></div>`).join('')+`<div class="row"><button data-a="addf">Adicionar ficha</button></div><div class="row">${[['stack','Stack inicial'],['restack','Fichas do rebuy'],['addstack','Fichas do add-on'],['bstack','Fichas de bônus']].map(([k,n])=>`<label>${n}<input type="number" min="0" data-k="${k}" value="${k==='bstack'?bonus(t):t[k]}"></label>`).join('')}</div>`:''}
+ ${partes.map(p=>`<p><b>${p.n} (${p.v.toLocaleString('pt-BR')}) por jogador:</b><br>${[...p.q].filter(([,c])=>c).map(([x,c])=>`${bola(x.c)} ${c} × ${x.v.toLocaleString('pt-BR')} ${esc(x.n)}`).join('<br>')}${p.resto?`<br><span class="err">Faltam ${p.resto} que as fichas cadastradas não completam.</span>`:''}</p>`).join('')}
+ <p><b>Total de fichas necessárias agora:</b><br>${[...partes[0].q.keys()].map(x=>`${bola(x.c)} ${esc(x.n)}: ${partes.reduce((s,p)=>s+p.q.get(x)*p.vezes,0)}`).join('<br>')}</p></section>`;
+}
+function render(){
+ if(!pronto){$('app').innerHTML='<h1>+1 Clube de Poker</h1><p class="m" id="status">Carregando o torneio…</p>';return}
+ const t=T();
+ $('app').innerHTML=`<div class="row"><h1 class="grow">${esc(t.name)}</h1><button data-a="full">Tela cheia</button></div><p class="m">${dono?'Você é o organizador.':'Acompanhando ao vivo.'} <span class="err" id="erro">${erro}</span></p>
+ ${dono?`<div class="row"><select id="sel" class="grow" aria-label="Torneio">${D.t.map((x,i)=>`<option value="${i}" ${i===D.cur?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:''}
+ <section class="clock" id="clock"><h2 id="nivel"></h2><div class="big" id="time"></div><h2 class="blinds" id="bl"></h2><div id="ante"></div><p id="status2"></p><p class="m" id="next"></p>
+ ${dono?`<div class="row"><button data-a="prev">Anterior</button><button class="pri grow" data-a="play" id="play"></button><button data-a="skip">Próximo</button></div>
+ <div class="row"><button class="grow" data-a="zero">Reiniciar torneio</button></div>`:''}<div class="row"><button class="grow" data-a="test">Ativar e testar som</button></div></section>
+ ${jogadores(t)}
+ ${fichas(t)}
+ <section><h2>Premiação</h2>${dono?`<div class="row">${[['buy','Buy-in (+1coins)'],['rebuy','Rebuy (+1coins)'],['addon','Add-on (+1coins)'],['custos','Custos (%)']].map(([k,n])=>`<label>${n}<input type="number" min="0" data-k="${k}" value="${t[k]}"></label>`).join('')}</div>
+ ${pct(t).map((p,i)=>`<div class="row"><span>${i+1}º lugar</span><input class="grow" type="number" min="0" max="100" data-p="${i}" value="${p}" aria-label="Percentual do ${i+1}º lugar">%<button data-a="delp" data-i="${i}" aria-label="Remover posição">×</button></div><div class="row"><input class="grow" data-e="${i}" value="${esc(t.extra[i]||'')}" placeholder="Brinde do lugar" aria-label="Brinde do ${i+1}º lugar"></div>`).join('')}
+ <div class="row"><button data-a="addp">Adicionar posição premiada</button></div>`:''}<p id="prize"></p><p id="lugares" style="white-space:pre-line"></p></section>
+ ${dono?`<section><h2>Estrutura de blinds</h2><div class="row"><label>Nome do torneio<input data-k="name" value="${esc(t.name)}"></label></div>
+ <div class="lv"><small>Small</small><small>Big</small><small>Ante</small><small>Minutos</small><small>Pausa</small><span></span></div>
+ ${t.levels.map((l,i)=>`<div class="lv">${['sb','bb','ante','min'].map(k=>`<input type="number" min="${k==='min'?1:0}" data-l="${i}" data-f="${k}" value="${l[k]}" aria-label="${k} nível ${i+1}">`).join('')}<input type="checkbox" data-l="${i}" data-f="br" ${l.br?'checked':''} aria-label="Pausa"><button data-a="del" data-i="${i}" aria-label="Remover nível">×</button></div>`).join('')}
+ <div class="row"><button data-a="add">Adicionar nível</button><button data-a="copy">Duplicar torneio</button></div></section>
+`:''}`;
+ paint();
+}
+function paint(){
+ if(!pronto||!$('time'))return;
+ const t=T(),r=D.run,l=t.levels[r.i],s=Math.ceil((r.on?Math.max(0,r.end-Date.now()):r.left)/1000),n=t.levels[r.i+1];
+ $('nivel').textContent=l.br?'Intervalo':'Nível '+t.levels.slice(0,r.i+1).filter(x=>!x.br).length;
+ $('time').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ $('bl').textContent=text(l);$('ante').textContent=l.ante&&!l.br?'Ante '+l.ante:'';
+ $('next').textContent=n?'Próximo: '+text(n)+(n.ante&&!n.br?' (ante '+n.ante+')':''):'Último nível';
+ if($('play'))$('play').textContent=r.on?'Pausar':'Iniciar';
+ $('clock').classList.toggle('warn',s<=60);
+ const pot=t.players*t.buy+t.re*t.rebuy+t.add*t.addon,left=Math.max(0,t.players-t.out);
+ const fichas=t.players*t.stack+t.bonus*bonus(t)+t.re*t.restack+t.add*t.addstack,br=t.levels.findIndex(x=>x.br);
+ $('status2').textContent=r.i<br?'Rebuy liberado (5.000 fichas ou menos), entre mãos':r.i===br?'Add-on disponível: '+money(t.addon)+' = '+t.addstack.toLocaleString('pt-BR')+' fichas':'Rebuy e add-on encerrados';
+ $('prize').textContent=`Na mesa: ${left}. Média de fichas: ${left?Math.round(fichas/left).toLocaleString('pt-BR'):0}. Arrecadado: ${money(pot)}. Custos (${t.custos}%): ${money(pot*t.custos/100)}.`;
+ const soma=pct(t).reduce((a,b)=>a+b,0)+t.custos;
+ $('lugares').textContent=pct(t).map((p,i)=>`${i+1}º: ${p}% = ${money(pot*p/100)}${t.extra[i]?' + '+t.extra[i]:''}`).join('\n')+(Math.abs(soma-100)>.01?`\nAtenção: prêmios e custos somam ${soma}%, ajuste para 100%.`:'');
+}
+setInterval(()=>{
+ const r=D.run;if(!r.on)return;
+ let up=false;
+ while(r.on&&Date.now()>=r.end){
+  if(r.i<T().levels.length-1){r.i++;r.end+=dur(r.i);r.warned=false;up=true}
+  else{r.on=false;r.left=0;up=true}
+ }
+ if(up){beep(6,660);try{navigator.vibrate([300,100,300])}catch(e){}save()}
+ else if(!r.warned&&r.end-Date.now()<=60000){r.warned=true;beep(2,440);save()}
+ paint();
+},250);
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ audio();const a=b.dataset.a,i=+b.dataset.i,r=D.run,t=T();
+ if(['zero','sorteio','rmj'].includes(a)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';return}
+ if(a==='play'){if(r.on){r.left=Math.max(0,r.end-Date.now());r.on=false}else if(r.left>0){r.end=Date.now()+r.left;r.on=true;try{lock=await navigator.wakeLock.request('screen')}catch(e){}}}
+ if(a==='prev'||a==='skip'){const j=r.i+(a==='skip'?1:-1),on=r.on;if(t.levels[j]){reset(j);if(on){D.run.on=true;D.run.end=Date.now()+D.run.left}if(a==='skip')beep(6,660)}}
+ if(a==='zero')reset();
+ if(a==='test')beep(6,660);
+ if(a==='full'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+ const p=J(t).find(x=>x.id===b.dataset.i);
+ if(a==='novoj'){const n=$('nome').value.trim();if(!n)return;const q={id:Date.now().toString(36),n,r:0,a:false,b:false,x:false,m:0,c:0};J(t).push(q);if(Object.keys(mesas(t)).length)senta(t,q)}
+ if(a==='sorteio')sorteia(t);
+ if(a==='ajusta'){const aj=ajuste(t),m=mesas(t);if(aj&&aj.fecha)m[aj.fecha].forEach(q=>senta(t,q,aj.fecha));else if(aj){const v=m[aj.de];senta(t,v[Math.random()*v.length|0],aj.de)}}
+ if(p){if(a==='pg'){pago[p.id]=pago[p.id]===deve(t,p)?0:deve(t,p);salvaPago()}
+  if(a==='bon')p.b=!p.b;if(a==='reb')p.r++;if(a==='menos')p.r--;if(a==='addj')p.a=!p.a;
+  if(a==='fora'){p.x=!p.x;if(!p.x&&p.m)senta(t,p)}
+  if(a==='rmj')t.j=t.j.filter(x=>x!==p)}
+ conta(t);
+ if(a==='addf')F(t).push({v:25,c:'#ffffff',n:'Branca'});
+ if(a==='delf'&&F(t).length>1)F(t).splice(i,1);
+ if(a==='add'){const p=t.levels[t.levels.length-1];t.levels.push(L(p.bb,p.bb*2,p.ante,p.min||15))}
+ if(a==='del'&&t.levels.length>1){t.levels.splice(i,1);reset()}
+ if(a==='copy'){D.t.push({...structuredClone(t),name:t.name+' (cópia)',j:[]});D.cur=D.t.length-1;conta(T());reset()}
+ if(a==='addp')pct(t).push(0);
+ if(a==='delp'&&pct(t).length>1)pct(t).splice(i,1);
+ save();render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nome'){document.querySelector('[data-a=novoj]').click();setTimeout(()=>$('nome').focus())}});
+document.addEventListener('change',e=>{
+ const x=e.target,d=x.dataset,t=T();
+ if(x.id==='sel'){D.cur=+x.value;reset()}
+ else if(d.p){pct(t)[+d.p]=Math.min(100,Math.max(0,+x.value||0))}
+ else if(d.e){t.extra[+d.e]=x.value}
+ else if(d.n){const p=J(t).find(q=>q.id===d.n);if(p&&x.value.trim())p.n=x.value.trim()}
+ else if(d.ff){F(t)[+d.fi][d.ff]=d.ff==='v'?Math.max(1,Math.round(+x.value)||1):x.value}
+ else if(d.k){t[d.k]=d.k==='name'?x.value||'Torneio':Math.max(0,+x.value||0)}
+ else if(d.l){const l=t.levels[+d.l];l[d.f]=d.f==='br'?x.checked:Math.max(d.f==='min'?1:0,+x.value||0);if((d.f==='min')&&+d.l===D.run.i)reset(D.run.i)}
+ else return;
+ save();render();
+});
+render();
+const C=window.CONFIG,K='sess';const sess=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}};
+async function token(){let v=sess();if(!v)throw 0;if(Date.now()>v.x){const r=await fetch(C.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:v.r})});if(!r.ok)throw 0;const q=await r.json();v={t:q.access_token,r:q.refresh_token,x:Date.now()+(q.expires_in-60)*1000};localStorage.setItem(K,JSON.stringify(v))}return v.t}
+db={doc:p=>({set:async d=>{if(p.startsWith('org/'))return localStorage.setItem(p,JSON.stringify(d.pago));const r=await fetch(C.url+'/rest/v1/docs',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+await token(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({path:p,data:d})});if(!r.ok)throw 0}})};
+dono=!!sess();if(dono){pagoOk=true;try{pago=JSON.parse(localStorage.getItem('org/faraoo3'))||{}}catch(e){}}
+async function ler(){if(sujo||gravando)return;try{const r=await fetch(C.url+'/rest/v1/docs?path=eq.torneio/faraoo3&select=data',{headers:{apikey:C.key},cache:'no-store'});if(!r.ok)throw new Error('banco respondeu '+r.status);const [x]=await r.json();if(sujo||gravando)return;
+if(x){const v=x.data;if(pronto&&JSON.stringify([v.t,v.cur,v.run])===JSON.stringify([D.t,D.cur,D.run]))return;Object.assign(D,v)}else if(!dono){$('status').textContent='O organizador ainda não iniciou o torneio.';return}
+const novo=!x&&!pronto;pronto=true;if(novo)save();render()}catch(e){if(!pronto)$('status').textContent='Não foi possível carregar o torneio. Motivo: '+(!window.CONFIG?'o config.js não foi encontrado':e&&e.message||'desconhecido')}}
+ler();if(!dono)setInterval(ler,5000);
+</script>
+</body>
+</html>

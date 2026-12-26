@@ -1,7 +1,0 @@
-PASSO A PASSO
-1. supabase.com: crie um projeto gratuito.
-2. SQL Editor: cole o conteúdo de banco.sql, TROQUE seu@email.com pelo seu e-mail e clique em Run.
-3. Authentication > Users > Add user: mesmo e-mail e uma senha (marque Auto Confirm).
-4. Em Settings (API Keys), copie a URL do projeto e a chave pública (publishable ou anon). Cole no config.js.
-   Nunca use a chave secreta (secret / service_role).
-5. app.netlify.com/drop: arraste a pasta com index.html e config.js.
